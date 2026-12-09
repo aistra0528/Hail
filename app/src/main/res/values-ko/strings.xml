@@ -38,7 +38,7 @@
     <string name="msg_uninstall">이 앱을 제거하시겠습니까?</string>
     <string name="working_mode">동작 모드</string>
     <string name="mode_owner_hide">기기 관리자 - 숨김</string>
-    <string name="mode_owner_suspend">기기 소유자 - 중지</string>
+    <string name="mode_owner_suspend">기기 관리자 - 중지</string>
     <string name="mode_default">없음</string>
     <string name="mode_su_stop">루트 - 강제 종료</string>
     <string name="mode_su_disable">Root - 비활성화</string>
@@ -49,7 +49,7 @@
     <string name="mode_shizuku_suspend">Shizuku - 중지</string>
     <string name="mode_privapp_stop">시스템 앱 - 강제 종료</string>
     <string name="mode_privapp_disable">시스템 앱 - 비활성화</string>
-    <string name="title_set_owner">기기 소유자로 설정하기</string>
+    <string name="title_set_owner">기기 관리자로 설정하기</string>
     <string name="msg_set_owner">복사하여 adb에서 %s를 실행하세요</string>
     <string name="title_remove_owner">기기 관리자 권한 삭제하기</string>
     <string name="filter_by">필터</string>
@@ -75,8 +75,8 @@
     <string name="home_font_size">폰트 크기</string>
     <string name="fuzzy_search">퍼지 검색</string>
     <string name="follow_system">시스템에 따름</string>
-    <string name="theme_light">밝은</string>
-    <string name="theme_dark">어두운</string>
+    <string name="theme_light">밝음</string>
+    <string name="theme_dark">어두움</string>
     <string name="action_deselect">선택 해제</string>
     <string name="action_details">앱 정보</string>
     <string name="action_extract_apk">APK 추출</string>
@@ -110,7 +110,7 @@
     <string name="auto_freeze">자동 동결</string>
     <string name="auto_freeze_notification_title">자동 동결 서비스가 실행중입니다</string>
     <string name="auto_freeze_after_lock">화면 잠금 후</string>
-    <string name="skip_while_charging">충전중 건너뛰기</string>
+    <string name="skip_while_charging">충전 중 건너뛰기</string>
     <string name="skip_foreground_app">포그라운드 앱 건너뛰기</string>
     <string name="title_customize">사용자 지정</string>
     <string name="grayscale_icon">회색 아이콘</string>
