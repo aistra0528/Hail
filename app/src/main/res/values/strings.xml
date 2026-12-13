@@ -158,4 +158,43 @@
     <string name="state_suspended">Suspended</string>
     <string name="state_uninstalled">Uninstalled</string>
     <string name="mode_jailbreak_disable">Jailbreak - Disable</string>
+
+    <!-- Automation -->
+    <string name="automation_title">Hail Automation</string>
+    <string name="automation_category">Automation</string>
+    <string name="automation_toggle">Toggle</string>
+    <string name="automation_unknown">Unknown</string>
+    <string name="automation_active">Active</string>
+    <string name="automation_in_home">In Home</string>
+    <string name="automation_all">All</string>
+    <string name="automation_selected">Selected</string>
+    <string name="automation_save">Save</string>
+    <string name="automation_close">Close</string>
+    <string name="automation_clear">Clear</string>
+    <string name="automation_clear_search">Clear search</string>
+    <string name="automation_search_hint">Search apps or packages</string>
+    <string name="automation_show_system">Show system apps</string>
+    <string name="automation_select_visible">Select visible</string>
+    <string name="automation_load_failed">Unable to load apps</string>
+    <string name="automation_authorize_failed">Unable to authorize configuration</string>
+    <string name="automation_revoke">Revoke all automation permissions</string>
+    <string name="automation_revoke_title">Revoke automation permissions?</string>
+    <string name="automation_revoke_message">All saved automation authorizations will become invalid. Configure your MacroDroid actions again to restore access.</string>
+    <string name="automation_revoke_all">Revoke all</string>
+    <string name="automation_revoked">Automation permissions revoked</string>
+    <string name="automation_revoke_failed">Unable to revoke permissions</string>
+    <string name="automation_stop_mode_warning">Only Freeze is supported in Force Stop mode.</string>
+    <string name="automation_summary">%1$s: %2$s</string>
+    <plurals name="automation_selected_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="automation_app_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="automation_more_apps">
+        <item quantity="one">+%d more</item>
+        <item quantity="other">+%d more</item>
+    </plurals>
 </resources>
