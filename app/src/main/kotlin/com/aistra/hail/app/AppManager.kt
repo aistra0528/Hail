@@ -31,7 +31,9 @@ object AppManager {
     }
 
     fun setListFrozen(frozen: Boolean, vararg appInfo: AppInfo): String? {
-        val excludeMe = appInfo.filter { it.packageName != BuildConfig.APPLICATION_ID }
+        val excludeMe = appInfo.filter {
+            it.packageName != BuildConfig.APPLICATION_ID && !HPackages.isAppUninstalled(it.packageName)
+        }
         var i = 0
         var denied = false
         var name = String()
@@ -46,7 +48,7 @@ object AppManager {
                             name = it.name.toString()
                         }
 
-                        it.applicationInfo != null -> denied = true
+                        else -> denied = true
                     }
                 }
             }
@@ -55,7 +57,9 @@ object AppManager {
     }
 
     fun setAppFrozen(packageName: String, frozen: Boolean): Boolean =
-        packageName != BuildConfig.APPLICATION_ID && when (HailData.workingMode) {
+        packageName != BuildConfig.APPLICATION_ID
+                && !HPackages.isAppUninstalled(packageName)
+                && when (HailData.workingMode) {
             HailData.MODE_OWNER_HIDE -> HPolicy.setAppHidden(packageName, frozen)
             HailData.MODE_OWNER_SUSPEND -> HPolicy.setAppSuspended(packageName, frozen)
             HailData.MODE_DHIZUKU_HIDE -> HDhizuku.setAppHidden(packageName, frozen)
