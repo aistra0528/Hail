@@ -174,7 +174,7 @@ class ApiActivity : ComponentActivity() {
                 else "android.intent.extra.PACKAGE_NAME"
             )
         }?.also {
-            HPackages.getApplicationInfoOrNull(it) ?: throw NameNotFoundException(getString(R.string.app_not_installed))
+            if (HPackages.isAppUninstalled(it)) throw NameNotFoundException(getString(R.string.app_not_installed))
         } ?: throw IllegalArgumentException("Package must not be null")
 
     private val requireTagId: Int
@@ -218,8 +218,9 @@ class ApiActivity : ComponentActivity() {
     private fun setListFrozen(
         frozen: Boolean, list: List<AppInfo> = HailData.checkedList, skipWhitelisted: Boolean = false
     ) {
-        val filtered =
-            list.filter { AppManager.isAppFrozen(it.packageName) != frozen && !(skipWhitelisted && it.whitelisted) }
+        val filtered = list.filter {
+            !HPackages.isAppUninstalled(it.packageName) && AppManager.isAppFrozen(it.packageName) != frozen && !(skipWhitelisted && it.whitelisted)
+        }
         when (val result = AppManager.setListFrozen(frozen, *filtered.toTypedArray())) {
             null -> throw IllegalStateException(getString(R.string.permission_denied))
             else -> {
