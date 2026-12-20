@@ -228,7 +228,6 @@ class SettingsFragment : MainFragment(), MenuProvider {
                     val isGranted = NotificationManagerCompat.getEnabledListenerPackages(requireContext())
                         .contains(requireContext().packageName)
                     if (value && !isGranted) {
-                        app.setAutoFreezeServiceEnabled(true)
                         startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         false
                     } else true
