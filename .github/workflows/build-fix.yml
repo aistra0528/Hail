@@ -1,10 +1,15 @@
-name: Build Fix APK
+name: Build Fix APK Release
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - fix/**
+    inputs:
+      tag:
+        description: "Release tag, e.g. v1.11.0-fix1"
+        required: true
+        default: "v1.11.0-fix1"
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -21,8 +26,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       - name: Build with Gradle
         run: ./gradlew assembleDebug
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: Hail-fix-${{ github.ref_name }}-${{ github.sha }}
-          path: app/build/outputs/apk/debug/*.apk
+          tag_name: ${{ inputs.tag }}
+          name: ${{ inputs.tag }}
+          prerelease: true
+          files: app/build/outputs/apk/debug/*.apk
