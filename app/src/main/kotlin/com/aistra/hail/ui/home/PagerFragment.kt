@@ -131,14 +131,14 @@ class PagerFragment : MainFragment(), PagerAdapter.OnItemClickListener, PagerAda
         }
     }
 
-    private fun updateCurrentList() = HailData.checkedList.filter {
+    private fun updateCurrentList() = NameComparator.sorted(HailData.checkedList.filter {
         if (query.isEmpty()) tag?.second?.let { tagId -> tagId in it.tagIdList } ?: false
         else ((HailData.nineKeySearch && NineKeySearch.search(
             query, it.packageName, it.name.toString()
         )) || FuzzySearch.search(it.packageName, query) || FuzzySearch.search(
             it.name.toString(), query
         ) || PinyinSearch.searchPinyinAll(it.name.toString(), query))
-    }.sortedWith(NameComparator).let {
+    }).let {
         binding.empty.isVisible = it.isEmpty()
         pagerAdapter.submitList(it)
         app.setAutoFreezeService()
@@ -410,16 +410,36 @@ class PagerFragment : MainFragment(), PagerAdapter.OnItemClickListener, PagerAda
     }
 
     private fun launchApp(packageName: String) {
-        if (AppManager.isAppFrozen(packageName) && AppManager.setAppFrozen(packageName, false)) {
-            updateCurrentList()
+        var updated = false
+        val group = HailData.getLaunchGroup(packageName)
+        if (group != null) {
+            // 先解冻此应用，再解冻组内其他应用，最后启动此应用
+            if (AppManager.isAppFrozen(packageName) && AppManager.setAppFrozen(packageName, false)) {
+                updated = true
+            }
+            group.packageNames.forEach {
+                if (it != packageName && AppManager.isAppFrozen(it) && AppManager.setAppFrozen(it, false)) {
+                    updated = true
+                }
+            }
+        } else if (AppManager.isAppFrozen(packageName) && AppManager.setAppFrozen(packageName, false)) {
+            updated = true
         }
+        if (updated) updateCurrentList()
         if (HailData.workingMode == HailData.MODE_ISLAND_HIDE) {
             HIsland.ensureLaunchIntentExists(packageName)
         }
-        app.packageManager.getLaunchIntentForPackage(packageName)?.let {
-            HShortcuts.addDynamicShortcut(packageName)
-            startActivity(it)
-        } ?: HUI.showToast(R.string.activity_not_found)
+        val intent = app.packageManager.getLaunchIntentForPackage(packageName)
+        if (intent == null) {
+            HUI.showToast(R.string.activity_not_found)
+            return
+        }
+        HShortcuts.addDynamicShortcut(packageName)
+        lifecycleScope.launch {
+            val launched = withContext(Dispatchers.IO) { HLaunch.launchApp(intent) }
+            if (!launched) runCatching { startActivity(intent) }
+                .onFailure { HUI.showToast(R.string.activity_not_found) }
+        }
     }
 
     private fun setListFrozen(
