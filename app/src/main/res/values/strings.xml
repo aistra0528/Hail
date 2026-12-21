@@ -158,4 +158,11 @@
     <string name="state_suspended">Suspended</string>
     <string name="state_uninstalled">Uninstalled</string>
     <string name="mode_jailbreak_disable">Jailbreak - Disable</string>
+    <string name="launch_group">Launch groups</string>
+    <string name="launch_group_name">Launch group %1$d</string>
+    <string name="action_new_group">New group</string>
+    <string name="action_add_app">Add apps</string>
+    <string name="action_remove">Remove</string>
+    <string name="msg_group_app_count">%1$d apps</string>
+    <string name="msg_no_app_to_add">No apps available</string>
 </resources>
