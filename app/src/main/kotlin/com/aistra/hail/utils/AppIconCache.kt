@@ -21,6 +21,8 @@ import com.aistra.hail.R
 import com.aistra.hail.app.HailData
 import kotlinx.coroutines.*
 import me.zhanghai.android.appiconloader.iconloaderlib.BaseIconFactory
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import kotlin.coroutines.CoroutineContext
@@ -100,7 +102,9 @@ object AppIconCache : CoroutineScope {
 
     private val dispatcher: CoroutineDispatcher
 
-    private var iconFactories = mutableMapOf<Int, IconFactory>()
+    private val iconFactoryPools = ConcurrentHashMap<Int, ConcurrentLinkedQueue<IconFactory>>()
+
+    private val factoryLock = Any()
 
     private var shrinkNonAdaptiveIcons: Boolean
 
@@ -143,18 +147,29 @@ object AppIconCache : CoroutineScope {
             return cachedBitmap
         }
         val shrink = HailData.synthesizeAdaptiveIcons
-        val factory = synchronized(iconFactories) {
-            if (shrinkNonAdaptiveIcons != shrink) {
-                shrinkNonAdaptiveIcons = shrink
-                iconFactories.clear()
-            }
-            iconFactories.getOrPut(size) { IconFactory(context, size) }
-        }
-        val bitmap = IconPack.loadIcon(info.packageName) ?: synchronized(factory) {
-            factory.loadIcon(info, shrink)
+        val factory = acquireFactory(context, size, shrink)
+        val bitmap = try {
+            IconPack.loadIcon(info.packageName) ?: factory.loadIcon(info, shrink)
+        } finally {
+            releaseFactory(size, factory)
         }
         put(info.packageName, userId, size, bitmap)
         return bitmap
+    }
+
+    private fun acquireFactory(context: Context, size: Int, shrink: Boolean): IconFactory {
+        val pool = synchronized(factoryLock) {
+            if (shrinkNonAdaptiveIcons != shrink) {
+                shrinkNonAdaptiveIcons = shrink
+                iconFactoryPools.clear()
+            }
+            iconFactoryPools.getOrPut(size) { ConcurrentLinkedQueue() }
+        }
+        return pool.poll() ?: IconFactory(context, size)
+    }
+
+    private fun releaseFactory(size: Int, factory: IconFactory) {
+        synchronized(factoryLock) { iconFactoryPools[size]?.offer(factory) }
     }
 
     @JvmStatic
