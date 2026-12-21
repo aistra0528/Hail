@@ -4,14 +4,23 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
+import android.graphics.Matrix
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.DrawableWrapper
+import android.os.Build
+import android.os.Process
 import android.widget.ImageView
 import androidx.collection.LruCache
 import com.aistra.hail.R
 import com.aistra.hail.app.HailData
 import kotlinx.coroutines.*
-import me.zhanghai.android.appiconloader.AppIconLoader
+import me.zhanghai.android.appiconloader.iconloaderlib.BaseIconFactory
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import kotlin.coroutines.CoroutineContext
@@ -31,13 +40,67 @@ object AppIconCache : CoroutineScope {
         }
     }
 
+    /**
+     * 将非自适应图标裁剪为系统自适应图标形状（圆角正方形），不改变图标本身大小与内容。
+     */
+    private class MaskedIconDrawable(
+        drawable: Drawable, private val systemMask: Path?
+    ) : DrawableWrapper(drawable) {
+        private val path = Path()
+        private val matrix = Matrix()
+        private val rect = RectF()
+
+        override fun draw(canvas: Canvas) {
+            val bounds = bounds
+            if (bounds.isEmpty) {
+                super.draw(canvas)
+                return
+            }
+            path.reset()
+            if (systemMask != null) {
+                matrix.setScale(bounds.width() / 100f, bounds.height() / 100f)
+                systemMask.transform(matrix, path)
+                path.offset(bounds.left.toFloat(), bounds.top.toFloat())
+            } else {
+                rect.set(bounds)
+                path.addRoundRect(rect, bounds.width() * 0.2f, bounds.height() * 0.2f, Path.Direction.CW)
+            }
+            val save = canvas.save()
+            canvas.clipPath(path)
+            super.draw(canvas)
+            canvas.restoreToCount(save)
+        }
+    }
+
+    private class IconFactory(context: Context, iconSize: Int) : BaseIconFactory(
+        context, context.resources.configuration.densityDpi, iconSize, true
+    ) {
+        private val appContext = context.applicationContext
+        private val systemMask: Path? by lazy {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                AdaptiveIconDrawable(null, null).iconMask
+            else null
+        }
+
+        init {
+            disableColorExtraction()
+        }
+
+        fun loadIcon(info: ApplicationInfo, synthesizeAdaptiveIcons: Boolean): Bitmap {
+            val icon = info.loadUnbadgedIcon(appContext.packageManager)
+            val drawable = if (synthesizeAdaptiveIcons && icon !is AdaptiveIconDrawable)
+                MaskedIconDrawable(icon, systemMask) else icon
+            return createBadgedIconBitmap(drawable, Process.myUserHandle(), false, false, null).icon
+        }
+    }
+
     override val coroutineContext: CoroutineContext get() = Dispatchers.Main
 
     private val lruCache: LruCache<Triple<String, Int, Int>, Bitmap>
 
     private val dispatcher: CoroutineDispatcher
 
-    private var appIconLoaders = mutableMapOf<Int, AppIconLoader>()
+    private var iconFactories = mutableMapOf<Int, IconFactory>()
 
     private var shrinkNonAdaptiveIcons: Boolean
 
@@ -79,13 +142,17 @@ object AppIconCache : CoroutineScope {
         if (cachedBitmap != null) {
             return cachedBitmap
         }
-        var loader = appIconLoaders[size]
-        if (loader == null || shrinkNonAdaptiveIcons != HailData.synthesizeAdaptiveIcons) {
-            shrinkNonAdaptiveIcons = HailData.synthesizeAdaptiveIcons
-            loader = AppIconLoader(size, shrinkNonAdaptiveIcons, context)
-            appIconLoaders[size] = loader
+        val shrink = HailData.synthesizeAdaptiveIcons
+        val factory = synchronized(iconFactories) {
+            if (shrinkNonAdaptiveIcons != shrink) {
+                shrinkNonAdaptiveIcons = shrink
+                iconFactories.clear()
+            }
+            iconFactories.getOrPut(size) { IconFactory(context, size) }
         }
-        val bitmap = IconPack.loadIcon(info.packageName) ?: loader.loadIcon(info, false)
+        val bitmap = IconPack.loadIcon(info.packageName) ?: synchronized(factory) {
+            factory.loadIcon(info, shrink)
+        }
         put(info.packageName, userId, size, bitmap)
         return bitmap
     }
