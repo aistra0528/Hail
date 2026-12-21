@@ -34,6 +34,7 @@ import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import com.aistra.hail.HailApp.Companion.app
 import com.aistra.hail.R
 import com.aistra.hail.app.AppManager
@@ -236,6 +237,13 @@ class SettingsFragment : MainFragment(), MenuProvider {
                 titleId = R.string.skip_notifying_app,
                 enabled = autoFreezeAfterLock.value,
                 icon = Icons.Outlined.NotificationsActive
+            )
+            horizontalDivider()
+            preference(
+                key = "launch_group",
+                title = { Text(text = stringResource(R.string.launch_group)) },
+                icon = { Icon(imageVector = Icons.Outlined.RocketLaunch, contentDescription = null) },
+                onClick = { findNavController().navigate(R.id.nav_launch_groups) }
             )
             horizontalDivider()
             preferenceCategory(key = "shortcuts", title = { Text(text = stringResource(R.string.title_shortcuts)) })
