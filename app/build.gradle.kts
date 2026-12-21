@@ -104,6 +104,7 @@ dependencies {
     implementation(libs.shizuku.provider)
     implementation(libs.dhizuku.api)
     implementation(libs.appiconloader)
+    implementation(libs.iconloaderlib)
     implementation(libs.compose.preference)
     implementation(libs.commons.text)
     implementation(libs.kotlinx.coroutines.android)
