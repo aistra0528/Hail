@@ -29,6 +29,7 @@ object HailData {
     private const val KEY_TAGS = "tags"
     private const val KEY_PINNED = "pinned"
     private const val KEY_WHITELISTED = "whitelisted"
+    private const val KEY_APPS = "apps"
     const val KEY_PACKAGE = "package"
     const val KEY_FROZEN = "frozen"
     private const val SORT_BY = "sort_by"
@@ -162,6 +163,7 @@ object HailData {
     private val dir = "${app.filesDir.path}/v1"
     private val appsPath = "$dir/apps.json"
     private val tagsPath = "$dir/tags.json"
+    private val groupsPath = "$dir/groups.json"
 
     val checkedList: MutableList<AppInfo> by lazy {
         mutableListOf<AppInfo>().apply {
@@ -232,6 +234,58 @@ object HailData {
             }
             toString()
         })
+    }
+
+    val launchGroups: MutableList<LaunchGroup> by lazy {
+        mutableListOf<LaunchGroup>().apply {
+            runCatching {
+                val json = JSONArray(HFiles.read(groupsPath))
+                for (i in 0 until json.length()) {
+                    val obj = json.getJSONObject(i)
+                    val apps = obj.optJSONArray(KEY_APPS)?.let { array ->
+                        MutableList(array.length()) { index -> array.getString(index) }
+                    } ?: mutableListOf()
+                    if (apps.isNotEmpty()) add(LaunchGroup(obj.getInt(KEY_ID), apps))
+                }
+            }
+        }
+    }
+
+    fun saveLaunchGroups() {
+        launchGroups.removeAll { it.packageNames.isEmpty() }
+        if (!HFiles.exists(dir)) HFiles.createDirectories(dir)
+        HFiles.write(groupsPath, JSONArray().run {
+            launchGroups.forEach {
+                put(JSONObject().put(KEY_ID, it.id).put(KEY_APPS, JSONArray(it.packageNames)))
+            }
+            toString()
+        })
+    }
+
+    fun getLaunchGroup(packageName: String): LaunchGroup? =
+        launchGroups.find { packageName in it.packageNames }
+
+    fun newLaunchGroup(): LaunchGroup {
+        var id = 1
+        while (launchGroups.any { it.id == id }) id++
+        return LaunchGroup(id).also {
+            launchGroups.add(it)
+            launchGroups.sortBy { group -> group.id }
+        }
+    }
+
+    fun addAppsToLaunchGroup(group: LaunchGroup, packageNames: Collection<String>) {
+        packageNames.filter { isChecked(it) }.forEach { pkg ->
+            launchGroups.forEach { if (it !== group) it.packageNames.remove(pkg) }
+            if (pkg !in group.packageNames) group.packageNames.add(pkg)
+        }
+        saveLaunchGroups()
+    }
+
+    fun removeAppFromLaunchGroup(group: LaunchGroup, packageName: String) {
+        group.packageNames.remove(packageName)
+        if (group.packageNames.isEmpty()) launchGroups.remove(group)
+        saveLaunchGroups()
     }
 
     fun changeAppsSort(sort: String) = sp.edit { putString(SORT_BY, sort) }
