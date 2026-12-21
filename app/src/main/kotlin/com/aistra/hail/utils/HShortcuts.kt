@@ -1,6 +1,7 @@
 package com.aistra.hail.utils
 
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
@@ -13,16 +14,12 @@ import com.aistra.hail.R
 import com.aistra.hail.app.AppInfo
 import com.aistra.hail.app.HailApi
 import com.aistra.hail.app.HailData
-import me.zhanghai.android.appiconloader.AppIconLoader
 
 object HShortcuts {
-    private val iconLoader by lazy {
-        AppIconLoader(
-            app.resources.getDimensionPixelSize(R.dimen.app_icon_size),
-            HailData.synthesizeAdaptiveIcons,
-            app
+    private fun loadIcon(info: ApplicationInfo): Bitmap =
+        IconPack.loadIcon(info.packageName) ?: AppIconCache.getOrLoadBitmap(
+            app, info, HPackages.myUserId, app.resources.getDimensionPixelSize(R.dimen.app_icon_size)
         )
-    }
 
     fun addPinShortcut(icon: Drawable, id: String, label: CharSequence, intent: Intent) {
         addPinShortcut(getDrawableIcon(icon), id, label, intent)
@@ -30,8 +27,7 @@ object HShortcuts {
 
     fun addPinShortcut(appInfo: AppInfo, id: String, label: CharSequence, intent: Intent) {
         appInfo.applicationInfo?.let {
-            val icon = IconPack.loadIcon(it.packageName) ?: iconLoader.loadIcon(it)
-            addPinShortcut(IconCompat.createWithBitmap(icon), id, label, intent)
+            addPinShortcut(IconCompat.createWithBitmap(loadIcon(it)), id, label, intent)
         } ?: run {
             addPinShortcut(app.packageManager.defaultActivityIcon, id, label, intent)
         }
@@ -54,7 +50,7 @@ object HShortcuts {
         val shortcut =
             ShortcutInfoCompat.Builder(app, packageName.hashCode().toString()) // Make id different from pin
                 .setIcon(IconCompat.createWithBitmap(applicationInfo?.let {
-                    IconPack.loadIcon(it.packageName) ?: iconLoader.loadIcon(it)
+                    loadIcon(it)
                 } ?: getBitmapFromDrawable(
                     app.packageManager.defaultActivityIcon
                 ))).setShortLabel(
