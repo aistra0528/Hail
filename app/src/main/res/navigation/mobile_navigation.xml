@@ -21,6 +21,21 @@
         android:label="@string/title_settings" />
 
     <fragment
+        android:id="@+id/nav_launch_groups"
+        android:name="com.aistra.hail.ui.groups.LaunchGroupFragment"
+        android:label="@string/launch_group" />
+
+    <fragment
+        android:id="@+id/nav_launch_group_picker"
+        android:name="com.aistra.hail.ui.groups.LaunchGroupPickerFragment"
+        android:label="@string/launch_group">
+        <argument
+            android:name="group_id"
+            android:defaultValue="-1"
+            app:argType="integer" />
+    </fragment>
+
+    <fragment
         android:id="@+id/nav_about"
         android:name="com.aistra.hail.ui.about.AboutFragment"
         android:label="@string/title_about"
