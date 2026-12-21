@@ -156,4 +156,11 @@
     <string name="state_uninstalled">已卸载</string>
     <string name="donate_kofi">Ko-fi</string>
     <string name="mode_jailbreak_disable">越狱 - 停用</string>
+    <string name="launch_group">启动组</string>
+    <string name="launch_group_name">启动组%1$d</string>
+    <string name="action_new_group">新建组</string>
+    <string name="action_add_app">添加应用</string>
+    <string name="action_remove">移除</string>
+    <string name="msg_group_app_count">%1$d 个应用</string>
+    <string name="msg_no_app_to_add">没有可添加的应用</string>
 </resources>
