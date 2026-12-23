@@ -29,21 +29,12 @@ class HailApp : Application() {
             it.packageName != packageName && it.applicationInfo != null && !AppManager.isAppFrozen(it.packageName) && !it.whitelisted
         }
         val intent = Intent(app, AutoFreezeService::class.java)
-        if (start) {
-            setAutoFreezeServiceEnabled(true)
-            ContextCompat.startForegroundService(context, intent)
-        } else {
-            stopService(intent)
-            setAutoFreezeServiceEnabled(false)
-        }
-    }
-
-    fun setAutoFreezeServiceEnabled(enabled: Boolean) {
-        packageManager.setComponentEnabledSetting(
-            ComponentName(app, AutoFreezeService::class.java),
-            if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-            PackageManager.DONT_KILL_APP
-        )
+        // Keep the component always enabled. Disabling it here would break the
+        // notification listener binding: after the component is disabled, the system
+        // can no longer bind the service (even after re-enabling the notification
+        // listener permission), and AutoFreezeService.instance stays uninitialized.
+        if (start) ContextCompat.startForegroundService(context, intent)
+        else stopService(intent)
     }
 
     fun setAppTheme(theme: String) {
