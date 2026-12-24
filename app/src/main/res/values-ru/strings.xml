@@ -46,7 +46,7 @@
     <string name="mode_su_disable">Root — Отключить</string>
     <string name="mode_shizuku_disable">Shizuku — Отключить</string>
     <string name="title_set_owner">Назначить владельца устройства</string>
-    <string name="msg_set_owner">Выполните команду через ADB:\n%s</string>
+    <string name="msg_set_owner">Выполните команду через adb:\n%s</string>
     <string name="title_remove_owner">Удалить владельца устройства</string>
     <string name="msg_remove_owner">После отзыва прав владельца устройства у Hail могут возникнуть трудности с управлением приложениями.\nЗамороженные приложения останутся замороженными — убедитесь, что разморозили все важные приложения.</string>
     <string name="tap_to_select">Нажмите, чтобы выбрать несколько</string>
@@ -135,7 +135,7 @@
     <string name="mode_island_hide">Island/Insular — Скрыть</string>
     <string name="mode_island_suspend">Island/Insular — Приостановить</string>
     <string name="action_fdroid">F-Droid</string>
-    <string name="shizuku_hide_adb">Shizuku запущен через ADB. Чтобы скрывать приложения, перезапустите Shizuku с правами Root.</string>
+    <string name="shizuku_hide_adb">Shizuku запущен через adb. Чтобы скрывать приложения, перезапустите Shizuku с правами Root.</string>
     <string name="freeze_system_app">Заморозка или удаление системных приложений может привести к циклической перезагрузке (bootloop). Убедитесь, что понимаете последствия, и заранее сделайте резервную копию данных либо используйте режим восстановления (Recovery) с файловым менеджером.</string>
     <string name="action_continue">Продолжить</string>
     <string name="command">Команда</string>
