@@ -80,7 +80,7 @@
     <string name="msg_imported">Імпортовано: %s</string>
     <string name="msg_remove_owner">Після відкликання прав власника пристрою в Hail можуть виникнути труднощі з керуванням застосунками.\nЗаморожені застосунки залишаться замороженими — переконайтеся, що ви розморозили всі важливі застосунки.</string>
     <string name="msg_selected">Вибрано: %s</string>
-    <string name="msg_set_owner">Виконайте команду через ADB:\n%s</string>
+    <string name="msg_set_owner">Виконайте команду через adb:\n%s</string>
     <string name="msg_text_copied">Скопійовано: %s</string>
     <string name="msg_unfreeze">Розморожено: %s</string>
     <string name="msg_uninstall">Видалити цей застосунок?</string>
@@ -135,7 +135,7 @@
     <string name="mode_island_hide">Island/Insular — Приховати</string>
     <string name="mode_island_suspend">Island/Insular — Призупинити</string>
     <string name="action_fdroid">F-Droid</string>
-    <string name="shizuku_hide_adb">Shizuku запущено через ADB. Щоб приховувати застосунки, перезапустіть Shizuku з правами Root.</string>
+    <string name="shizuku_hide_adb">Shizuku запущено через adb. Щоб приховувати застосунки, перезапустіть Shizuku з правами Root.</string>
     <string name="command">Команда</string>
     <string name="tag">Тег</string>
     <string name="action_continue">Продовжити</string>
