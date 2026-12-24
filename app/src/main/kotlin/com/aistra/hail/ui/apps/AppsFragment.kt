@@ -201,6 +201,7 @@ class AppsFragment : MainFragment(), AppsAdapter.OnItemClickListener, AppsAdapte
         if (isChecked) HailData.addCheckedApp(packageName)
         else HailData.removeCheckedApp(packageName)
         buttonView.isChecked = HailData.isChecked(packageName)
+        app.setAutoFreezeService()
     }
 
     override fun onCreateMenu(menu: Menu, inflater: MenuInflater) {
