@@ -13,6 +13,7 @@ import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.HailData
 import com.aistra.hail.services.AutoFreezeService
 import com.aistra.hail.utils.HDhizuku
+import com.aistra.hail.utils.HLog
 import com.aistra.hail.utils.HTarget
 
 class HailApp : Application() {
@@ -24,24 +25,40 @@ class HailApp : Application() {
         if (HailData.workingMode.startsWith(HailData.DHIZUKU)) HDhizuku.init()
     }
 
+    private val autoFreezeServiceComponent by lazy {
+        ComponentName(app, AutoFreezeService::class.java)
+    }
+
+    private val isAutoFreezeServiceEnabled: Boolean
+        get() = packageManager.getComponentEnabledSetting(autoFreezeServiceComponent) !=
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+
     fun setAutoFreezeService(autoFreezeAfterLock: Boolean = HailData.autoFreezeAfterLock, context: Context = app) {
+        val keepAliveWhenFrozen = HailData.workingMode.endsWith(HailData.STOP)
         val start = autoFreezeAfterLock && HailData.checkedList.any {
-            it.packageName != packageName && it.applicationInfo != null && !AppManager.isAppFrozen(it.packageName) && !it.whitelisted
+            it.packageName != packageName && it.applicationInfo != null && !it.whitelisted &&
+                    (keepAliveWhenFrozen || !AppManager.isAppFrozen(it.packageName))
         }
         val intent = Intent(app, AutoFreezeService::class.java)
         if (start) {
             setAutoFreezeServiceEnabled(true)
-            ContextCompat.startForegroundService(context, intent)
-        } else {
+            runCatching {
+                ContextCompat.startForegroundService(context, intent)
+            }.onFailure(HLog::e)
+        } else if (isAutoFreezeServiceEnabled) {
             stopService(intent)
             setAutoFreezeServiceEnabled(false)
         }
     }
 
     fun setAutoFreezeServiceEnabled(enabled: Boolean) {
+        val newState =
+            if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        if (packageManager.getComponentEnabledSetting(autoFreezeServiceComponent) == newState) return
         packageManager.setComponentEnabledSetting(
-            ComponentName(app, AutoFreezeService::class.java),
-            if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            autoFreezeServiceComponent,
+            newState,
             PackageManager.DONT_KILL_APP
         )
     }

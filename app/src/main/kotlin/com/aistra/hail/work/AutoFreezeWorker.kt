@@ -32,5 +32,10 @@ class AutoFreezeWorker(context: Context, params: WorkerParameters) : Worker(cont
     private fun isSkipApp(context: Context, appInfo: AppInfo): Boolean =
         AppManager.isAppFrozen(appInfo.packageName) || (HailData.skipForegroundApp && HSystem.isForegroundApp(
             context, appInfo.packageName
-        )) || (HailData.skipNotifyingApp && AutoFreezeService.instance.activeNotifications.any { it.packageName == appInfo.packageName }) || appInfo.whitelisted
+        )) || isSkipNotifyingApp(appInfo.packageName) || appInfo.whitelisted
+
+    private fun isSkipNotifyingApp(packageName: String): Boolean =
+        HailData.skipNotifyingApp && runCatching {
+            AutoFreezeService.instance?.activeNotifications?.any { it.packageName == packageName }
+        }.getOrNull() == true
 }

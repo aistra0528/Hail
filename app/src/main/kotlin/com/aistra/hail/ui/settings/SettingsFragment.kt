@@ -83,7 +83,13 @@ class SettingsFragment : MainFragment(), MenuProvider {
             listPreference(
                 key = HailData.WORKING_MODE,
                 defaultValue = HailData.MODE_DEFAULT,
-                onValueChange = ::onWorkingModeChange,
+                onValueChange = { state, value ->
+                    if (onWorkingModeChange(state, value)) {
+                        state.value = value
+                        app.setAutoFreezeService()
+                    }
+                    false
+                },
                 values = HailData.WORKING_MODE_VALUES,
                 entriesId = R.array.working_mode_entries,
                 titleId = R.string.working_mode,
@@ -459,6 +465,7 @@ class SettingsFragment : MainFragment(), MenuProvider {
                             if (result) {
                                 rememberState.value = mode
                                 if (HTarget.O) HDhizuku.setDelegatedScopes()
+                                app.setAutoFreezeService()
                             }
                         }
                         false
@@ -509,7 +516,10 @@ class SettingsFragment : MainFragment(), MenuProvider {
                                     Shizuku.removeRequestPermissionResultListener(listener)
                                 }
                             }.first()
-                            if (result) rememberState.value = mode
+                            if (result) {
+                                rememberState.value = mode
+                                app.setAutoFreezeService()
+                            }
                         }
                         false
                     }
