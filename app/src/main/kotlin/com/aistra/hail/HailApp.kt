@@ -13,6 +13,7 @@ import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.HailData
 import com.aistra.hail.services.AutoFreezeService
 import com.aistra.hail.utils.HDhizuku
+import com.aistra.hail.utils.HPackages
 import com.aistra.hail.utils.HTarget
 
 class HailApp : Application() {
@@ -26,7 +27,7 @@ class HailApp : Application() {
 
     fun setAutoFreezeService(autoFreezeAfterLock: Boolean = HailData.autoFreezeAfterLock, context: Context = app) {
         val start = autoFreezeAfterLock && HailData.checkedList.any {
-            it.packageName != packageName && it.applicationInfo != null && !AppManager.isAppFrozen(it.packageName) && !it.whitelisted
+            it.packageName != packageName && !HPackages.isAppUninstalled(it.packageName) && !AppManager.isAppFrozen(it.packageName) && !it.whitelisted
         }
         val intent = Intent(app, AutoFreezeService::class.java)
         if (start) {
