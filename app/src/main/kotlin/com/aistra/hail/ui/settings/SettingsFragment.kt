@@ -238,6 +238,25 @@ class SettingsFragment : MainFragment(), MenuProvider {
                 icon = Icons.Outlined.NotificationsActive
             )
             horizontalDivider()
+
+            preferenceCategory(
+                key = "automation",
+                title = { Text(stringResource(R.string.automation_category)) }
+            )
+            preference(
+                key = "revoke_automation",
+                title = {
+                    Text(stringResource(R.string.automation_revoke))
+                },
+                icon = {
+                    Icon(
+                        imageVector = Icons.Outlined.Security,
+                        contentDescription = null
+                    )
+                },
+                onClick = ::revokeAutomationPermissions
+            )
+            horizontalDivider()
             preferenceCategory(key = "shortcuts", title = { Text(text = stringResource(R.string.title_shortcuts)) })
             preference(
                 key = "add_pin_shortcut",
@@ -345,6 +364,38 @@ class SettingsFragment : MainFragment(), MenuProvider {
 
     private fun String.toEntry(values: List<String>, @ArrayRes entriesId: Int): String =
         resources.getStringArray(entriesId)[values.indexOf(this)]
+
+
+    private fun revokeAutomationPermissions() {
+        val context = requireContext().applicationContext
+
+        MaterialAlertDialogBuilder(requireActivity())
+            .setTitle(R.string.automation_revoke_title)
+            .setMessage(
+                R.string.automation_revoke_message
+            )
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.automation_revoke_all) { _, _ ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val success = withContext(Dispatchers.IO) {
+                        runCatching {
+                            com.aistra.hail.plugin.PluginAuthorization
+                                .revokeAll(context)
+                        }.getOrDefault(false)
+                    }
+
+                    android.widget.Toast.makeText(
+                        context,
+                        if (success)
+                            R.string.automation_revoked
+                        else
+                            R.string.automation_revoke_failed,
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+            .show()
+    }
 
     private fun resetDynamicShortcuts() {
         HShortcuts.removeAllDynamicShortcuts()

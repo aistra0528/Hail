@@ -137,6 +137,27 @@
                 <action android:name="android.service.notification.NotificationListenerService"/>
             </intent-filter>
         </service>
+
+        <activity
+                android:name=".plugin.PluginEditActivity"
+                android:exported="true"
+                android:label="@string/automation_title">
+            <intent-filter>
+                <action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+
+
+        <receiver
+                android:name=".plugin.PluginFireReceiver"
+                android:exported="true"
+                android:permission="com.arlosoft.macrodroid.com.twofortyfouram.locale.sdk.host.permission.internal">
+            <intent-filter>
+                <action android:name="com.twofortyfouram.locale.intent.action.FIRE_SETTING"/>
+            </intent-filter>
+        </receiver>
+
     </application>
 
 </manifest>
