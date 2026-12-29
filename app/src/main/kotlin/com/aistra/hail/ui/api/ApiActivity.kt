@@ -37,6 +37,16 @@ import com.aistra.hail.work.HWork.setAutoFreeze
 class ApiActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        handleIntent()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent()
+    }
+
+    private fun handleIntent() {
         runCatching {
             if (handleAction(intent.action)) finish()
         }.onFailure(::setErrorDialog)
