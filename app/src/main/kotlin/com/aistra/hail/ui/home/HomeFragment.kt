@@ -15,6 +15,8 @@ import com.aistra.hail.extensions.paddingRelative
 import com.aistra.hail.ui.main.MainFragment
 import com.google.android.material.tabs.TabLayoutMediator
 
+private const val STATE_TAG_ID = "selected_tag_id"
+
 class HomeFragment : MainFragment() {
     var multiselect: Boolean = false
     val selectedList: MutableList<AppInfo> = mutableListOf()
@@ -27,11 +29,27 @@ class HomeFragment : MainFragment() {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         if (tags.size == 1) binding.tabs.isVisible = false
         binding.pager.adapter = HomeAdapter(this)
+        binding.tabs.applyDefaultInsetter { paddingRelative(isRtl, start = !activity.isLandscape, end = true) }
+        return binding.root
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val position = _binding?.pager?.currentItem ?: return
+        tags.getOrNull(position)?.let { outState.putInt(STATE_TAG_ID, it.second) }
+    }
+
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        // ViewPager2 restores a position, which may now belong to a different tag.
+        if (savedInstanceState?.containsKey(STATE_TAG_ID) == true) {
+            val tagId = savedInstanceState.getInt(STATE_TAG_ID)
+            val position = tags.indexOfFirst { it.second == tagId }.coerceAtLeast(0)
+            binding.pager.setCurrentItem(position, false)
+        }
         TabLayoutMediator(binding.tabs, binding.pager) { tab, position ->
             tab.text = tags[position].first
         }.attach()
-        binding.tabs.applyDefaultInsetter { paddingRelative(isRtl, start = !activity.isLandscape, end = true) }
-        return binding.root
     }
 
     override fun onDestroyView() {
